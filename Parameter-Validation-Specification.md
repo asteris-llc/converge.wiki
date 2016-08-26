@@ -40,11 +40,11 @@ This is the default type for parameters.
 
 ### int param type
 
-This is the first type added to parameters. 
+This is the first type added to parameters.
 
 - min
 - max
-- range
+- range (shorthand for `and (min x) (max y)`
 - isEven
 - isOdd
 
