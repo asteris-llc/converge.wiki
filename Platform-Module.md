@@ -1,7 +1,11 @@
 ##Platform Module 
 
 
-#Example in an app file: 
+
+###Examples:
+
+App file: 
+ 
 ``` 
 param "filename" {
     default = "platform.txt"
@@ -12,5 +16,11 @@ file.content "platformData" {
   content     = "Detected {{ platform.Name }} ({{ platform.OS }}) {{ platform.Version}} {{ platform.LinuxDistribution}}"
 }
 
+output
 
+```
+
+output:
+```
+Detected Mac OS X (darwin) 10.11.6 
 ```
