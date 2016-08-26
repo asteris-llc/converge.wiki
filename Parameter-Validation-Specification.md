@@ -7,8 +7,8 @@ all of which are optional
 
 - `default`: if this is not included, then the user must provide a value
   elsewhere, either in another part of the hcl file, cli args, or env vars
-- `type`: the value must either be `string` or `int`. If default is provided,
-  and type is not, then it is inferred. Otherwise, this defaults to string
+- `type`: the value must either be `string` or `int`. If this is not provided,
+  its value is inferred from default, or its set to string.
 - rule: this is a constraint on what values are considered valid. This block
   provides an expression, and an error message. The expression is injected into
   a validation template, which is then rendered with the value of the param. If
@@ -31,11 +31,16 @@ all of which are optional
 
 ### string param type
 
+This is the default type for parameters.
+
 - len
 - empty (shorthand for `len | eq 0`)
 - oneOf
+- notIn (shorthand for `not oneOf`)
 
 ### int param type
+
+This is the first type added to parameters. 
 
 - min
 - max
@@ -43,9 +48,9 @@ all of which are optional
 - isEven
 - isOdd
 
-These operations are inclusive
+min, max, and range are inclusive operations (>=, <=)
 
-These snippets should be valid:
+These snippets should validate:
 
 ```
 param "name" { }
@@ -67,11 +72,11 @@ param "quorum" {
 
 param "blocksize" {
     default = 128,
+    # type is inferred from default
     rules = [
         "range 50 512",
     ]
 }
-# type is int, rule is "type int" then "range 50 512"
 
 param "hostname" {
     # type defaults to string
@@ -83,7 +88,7 @@ param "hostname" {
 param "cipher" {
     rules = [
         "oneOf Rijndael Serpent Twofish",
-        "not DES",
+        "notIn DES",
     ]
 }
 
@@ -168,18 +173,21 @@ param.ruleset "gpg_key" {
     # this assumes some loading/registering process for 3rd party code
     load = user.custom
     type = custom.GpgKey
+    # $param stands
     rule "passphrase_protected" {
-        must = "custom.isPassphraseProtected"
+        must = "custom.isPassphraseProtected $param"
         msg = "gpg key is not passphrase protected"
     }
     rule "is_signed_by_Bob" {
-        must = "custom.isSignedBy {{param `fingerprint`}}"
+        must = "custom.isSignedBy $param"
         msg = "Bob did not sign this key!"
     }
 
 }
 
 param "public_key" {
-    ruleset = gpg_key
+    rules = [
+        "ruleset gpg_key {{file `key`}}
+    ]
 }
 ```
