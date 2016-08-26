@@ -68,17 +68,22 @@ param "<name>" {
 }
 ```
 
-| Name                 | Input                   | Description                                               | Notes                                                                                 |
-|----------------------|-------------------------|-----------------------------------------------------------|---------------------------------------------------------------------------------------|
-| Any or none of these |
-| default              | any plaintext           | the value of the param, if not overridden by other config | If this is not included, then the user must provide a value elsewhere                 |
-| type                 | `string` or `int`       | what kind of values can be assigned to this param         | if this is not included, then it's inferred from `default`, or falls back on `string` |
-| Only one of these    |
-| rule                 | nested HCL block        | a single test to validate the parameter                   | the syntax for the rule block is described below                                      |
-| rules                | an array of predicates  | rule blocks condensed into a shorthand form               | Each string is parsed as a `must` rule with a standard error message                  |
-| ruleset              | name of a ruleset block | a ruleset is modularized collection of rules              | rulesets are defined in their own block, see below                                    |
+Any or none of these:
 
-rule block predicate syntax
+| Name    | Input             | Description                                               | Notes                                                                                 |
+|---------|-------------------|-----------------------------------------------------------|---------------------------------------------------------------------------------------|
+| default | any plaintext     | the value of the param, if not overridden by other config | If this is not included, then the user must provide a value elsewhere                 |
+| type    | `string` or `int` | what kind of values can be assigned to this param         | if this is not included, then it's inferred from `default`, or falls back on `string` |
+
+Only one of these:
+
+| Name    | Input                   | Description                                  | Notes                                                                |
+|---------|-------------------------|----------------------------------------------|----------------------------------------------------------------------|
+| rule    | nested HCL block        | a single test to validate the parameter      | the syntax for the rule block is described below                     |
+| rules   | an array of predicates  | rule blocks condensed into a shorthand form  | Each string is parsed as a `must` rule with a standard error message |
+| ruleset | name of a ruleset block | a ruleset is modularized collection of rules | rulesets are defined in their own block, see below                   |
+
+#### rule
 
 ```
 param "<name>"
@@ -101,7 +106,7 @@ Options for `<level>`:
 | warn | if validation doesn't pass, warn the user and exit with return code 1                                                              |
 | ask  | if validation doesn't pass the first time, ask the user if it is okay to continue. If user says "no", then exit with return code 1 |
 
-rules example
+#### rules
 
 ```
 param "goldilock's password" {
@@ -113,7 +118,7 @@ param "goldilock's password" {
 }
 ```
 
-ruleset module syntax
+#### ruleset
 
 The argument passed to the ruleset is named by the `<argument>` field. You can refer to that value in the predicates with `$argument`.
 
@@ -135,7 +140,7 @@ param.ruleset "<name>" "<argument>" {
 
 ### Good HCL Examples
 
-These snippets should validate:
+These snippets will validate:
 
 ```
 param "name" { }
@@ -215,13 +220,12 @@ param "unsupported_extension" {
 
 #### Implementation Notes for later
 
-The expression is
-  injected into a validation template, which is then rendered with the value of
-  the param. If the template renders a truthy string and no errors, then the
-  param is valid.  Otherwise, it is invalid, and an error is returned with the
-  text from err.  The validation template checks the type of the value first
-  automatically.
-Validate takes a list of strings and injects them into this template:
+The expression is injected into a validation template, which is then rendered
+with the value of the param. If the template renders a truthy string and no
+errors, then the param is valid.  Otherwise, it is invalid, and an error is
+returned with the text from err.  The validation template checks the type of
+the value first automatically.  Validate takes a list of strings and injects
+them into this template:
 
 ```
 {{ . | $expression }}
