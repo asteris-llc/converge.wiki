@@ -1,7 +1,7 @@
 # Converge Parameter Validation: a functional specification
 
-This func spec describes how param validation works at three times in the
-future: our first release, six months from now, and a year from now.
+Owner: Sam Hatfield (@sehqlr)
+Date/Version: 2016-08-26
 
 ## Demo & First Release
 
@@ -12,38 +12,22 @@ The param configuration allows users to declare values that are:
 - immutable, as in, they will not be altered during converge operations
 - easily referenced in other parts of your converge configuration, using the `param` keyword
 
-Params are configured in an HCL block, with the following fields: default,
-type, and either rule or rules. All of these are optional.
+The syntax aims to allow users to validate and constrain their params so that
+bad input is not introduced into a system managed by converge. The principle
+ways it does this is by allowing users to define a type of input, and
+additional constraints, called "rules."
 
-- `default`: if this is not included, then the user must provide a value
-  elsewhere, either in another part of the hcl file, cli args, or env vars
-- `type`: the value must either be `string` or `int`. If this is not provided,
-  its value is inferred from default, or it's set to `string`.
-- rule: this is a constraint on what values are considered valid. This is a
-  block, and you provide an expression, with either the `must` or `warn` field,
-  and an error message, in `err`
-  - `must` field
-    This rule _must_ pass validation. If it fails, then the current converge
-    command is aborted, and returns 2. Changes will NOT be applied.
-  - `warn` field
-    This rule can pass validation with permission. If it fails, then the
-    current converge command returns 1, and shows the error message. The user
-    is prompted, and can override the rule.
+### Param types
 
-  **NOTE**: this is mutually exclusive with rules
-- rules: this takes a list of strings. Each string is treated like a "must"
-  rule, which a sensible err message. All the rules must pass for this param to
-  be valid.
-
-  **NOTE**: this is mutually exclusive with rule
-
-### Param types: string and int
+The type of a parameter constrains what kind of data can be put into a param.
+For example, if you want a param to define how many virtual machines you need,
+you need that param to be an integer, not a float or your cat's name.
 
 #### string
 
 This is the default type for parameters.
 
-Functions available in rules:
+Functions available in rules and predicates:
 
 | Name    | Description                                              | Rule Example                    |
 | ------- | -------------------------------------------------------- | ------------------------------- |
@@ -57,7 +41,7 @@ Functions available in rules:
 This is the first type added to parameters. Like `string`, this type can be
 inferred from the default value.
 
-Functions available in rules:
+Functions available in rules and predicates:
 
 | Name     | Description                                 | Rule Example   |
 | -------- | ------------------------------------------- | -------------- |
@@ -66,6 +50,88 @@ Functions available in rules:
 | `range`  | this is shorthand for `and (min x) (max y)` | `range 4 12`   |
 | `isEven` | is the same as `param.Value % 2 == 0`       | `len | isEven` |
 | `isOdd`  | this is shorthand for `not isEven`          | `len | isOdd`  |
+
+### rules syntax
+
+A "rule" is a more specific constraint for a parameter. They are represented as
+a partial text/template expression, with the value of the parameter piped in.
+
+Params are configured in an HCL block, with the following fields: default,
+type, and either rule or rules.
+
+```
+param "<name>" {
+    # all of these fields are optional
+    default = <value>,
+    type = <string|int>,
+    <rule|rules|ruleset> = <definition>,
+}
+```
+
+| Name                 | Input                   | Description                                               | Notes                                                                                 |
+|----------------------|-------------------------|-----------------------------------------------------------|---------------------------------------------------------------------------------------|
+| Any or none of these |
+| default              | any plaintext           | the value of the param, if not overridden by other config | If this is not included, then the user must provide a value elsewhere                 |
+| type                 | `string` or `int`       | what kind of values can be assigned to this param         | if this is not included, then it's inferred from `default`, or falls back on `string` |
+| Only one of these    |
+| rule                 | nested HCL block        | a single test to validate the parameter                   | the syntax for the rule block is described below                                      |
+| rules                | an array of predicates  | rule blocks condensed into a shorthand form               | Each string is parsed as a `must` rule with a standard error message                  |
+| ruleset              | name of a ruleset block | a ruleset is modularized collection of rules              | rulesets are defined in their own block, see below                                    |
+
+rule block predicate syntax
+
+```
+param "<name>"
+    ...
+    rule {
+        <level> = "<predicate>"
+        err = "<message>"
+}
+```
+
+The `err` field is required, and one, and only one, of the options for
+`<level>` must be present. The field used defines the behavior of
+converge when a param does not validate.
+
+Options for `<level>`:
+
+| Name | Description                                                                                                                        |
+|------|------------------------------------------------------------------------------------------------------------------------------------|
+| must | this _must_ pass validation, or the current task exits with return code 2                                                          |
+| warn | if validation doesn't pass, warn the user and exit with return code 1                                                              |
+| ask  | if validation doesn't pass the first time, ask the user if it is okay to continue. If user says "no", then exit with return code 1 |
+
+rules example
+
+```
+param "goldilock's password" {
+    type = int
+    rules = [
+        "len | range 8 12",
+        "ne password",
+    ]
+}
+```
+
+ruleset module syntax
+
+The argument passed to the ruleset is named by the `<argument>` field. You can refer to that value in the predicates with `$argument`.
+
+```
+param.ruleset "<name>" "<argument>" {
+    type = "<string|int>"
+    add "<name>" {
+        description = "<description>"
+        <level> = "<predicate>"
+        err = "<message>"
+    }
+    add "<name>" {
+        ...
+    }
+    ...
+}
+```
+
 
 ### Good HCL Examples
 
@@ -78,12 +144,12 @@ param "name" { }
 param "quorum" {
     type = int
 
-    rule "odd-number" {
+    rule {
         warn = "isOdd"
         err = "use an odd number of nodes for fault tolerance"
     }
 
-    rule "whole-number" {
+    rule {
         must = "min 1"
         err = "you have to have at least one control node!"
     }
@@ -140,7 +206,7 @@ param "unsupported_type" {
 param "unsupported_extension" {
     default = 7,
     type = int,
-    rule "check for primes" {
+    rule {
         must = "isPrime",
         err = "primes are magical"
     }
