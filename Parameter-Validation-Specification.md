@@ -45,12 +45,12 @@ This is the default type for parameters.
 
 Functions available in rules:
 
-| Name    | Description                                                                |  Rule Example                   |
-| ------- | -------------------------------------------------------------------------- | ------------------------------- |
-| `len`   | Counts number of chars in the string, returns an int                       | `len |  ne 4`                   |
-| `empty` | this is a shorthand for `len |  eq 0`                                      | `len |  not empty`              |
-| `oneOf` | checks the value for membership in a space-separated list of other strings | `oneOf apple blackberry cherry` |
-| `notIn` | this is a shorthand for `not oneOf`                                        | `notIn lions tigers bears`      |
+| Name    | Description                                              | Rule Example                    |
+| ------- | -------------------------------------------------------- | ------------------------------- |
+| `len`   | Counts number of chars in the string, returns an int     | `len ^  ne 4`                   |
+| `empty` | this is a shorthand for `len ^  eq 0`                    | `len ^  not empty`              |
+| `oneOf` | checks for value's membership in a list of other strings | `oneOf apple blackberry cherry` |
+| `notIn` | this is a shorthand for `not oneOf`                      | `notIn lions tigers bears`      |
 
 #### int
 
@@ -67,7 +67,7 @@ Functions available in rules:
 | `isEven` | is the same as `param.Value % 2 == 0`       | `len | isEven` |
 | `isOdd`  | this is shorthand for `not isEven`          | `len | isOdd`  |
 
-### Examples
+### Good HCL Examples
 
 These snippets should validate:
 
@@ -114,6 +114,8 @@ param "cipher" {
 
 ```
 
+
+### Bad HCL Examples
 
 Along with params that don't pass validation, these snippets will fail with
 additional errors:
@@ -171,13 +173,13 @@ This is what the syntax will look like in future versions. Most of the work
 will go to adding new types and extensions for them.
 
 
-| Type      | Inferred? | What it represents                                                           |
-| --------- | --------- | ---------------------------------------------------------------------------- |
-| decimal   | yes       | floating point numbers and percentages                                       |
-| ipv4      | no        | IPv4 addresses                                                               |
-| ipv6      | no        | IPv6 addresses                                                               |
-| CIDR      | no        | CIDR subnet notation                                                         |
-| blocksize | no        | storage capacity, in either number + unit (8MiB) or percentage of disk space |
+| Type      | Inferred? | What it represents                                          |
+| --------- | --------- | ----------------------------------------------------------- |
+| decimal   | yes       | floating point numbers and percentages                      |
+| ipv4      | no        | IPv4 addresses                                              |
+| ipv6      | no        | IPv6 addresses                                              |
+| CIDR      | no        | CIDR subnet notation                                        |
+| blocksize | no        | storage capacity as number + unit (8MiB) or % of disk space |
 
 ### HCL Examples
 
