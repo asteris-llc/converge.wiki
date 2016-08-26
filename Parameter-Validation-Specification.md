@@ -5,26 +5,27 @@ future: our first release, six months from now, and a year from now.
 
 ## Demo & First Release
 
-### overview
+### Overview
 
-there are three keys for each param: default, type, and either rules or rule,
-all of which are optional
+The param configuration allows users to declare values that are:
+
+- immutable, as in, they will not be altered during converge operations
+- easily referenced in other parts of your converge configuration, using the `param` keyword
+
+Params are configured in an HCL block, with the following fields: default,
+type, and either rule or rules. All of these are optional.
 
 - `default`: if this is not included, then the user must provide a value
   elsewhere, either in another part of the hcl file, cli args, or env vars
 - `type`: the value must either be `string` or `int`. If this is not provided,
-  its value is inferred from default, or it's set to string.
-- rule: this is a constraint on what values are considered valid. This block
-  provides an expression, and an error message. The expression is injected into
-  a validation template, which is then rendered with the value of the param. If
-  the template renders a truthy string and no errors, then the param is valid.
-  Otherwise, it is invalid, and an error is returned with the text from err.
-  The validation template checks the type of the value first automatically.
-  The expression is defined by one of two keys:
-  - must
+  its value is inferred from default, or it's set to `string`.
+- rule: this is a constraint on what values are considered valid. This is a
+  block, and you provide an expression, with either the `must` or `warn` field,
+  and an error message, in `err`
+  - `must` field
     This rule _must_ pass validation. If it fails, then the current converge
     command is aborted, and returns 2. Changes will NOT be applied.
-  - warn
+  - `warn` field
     This rule can pass validation with permission. If it fails, then the
     current converge command returns 1, and shows the error message. The user
     is prompted, and can override the rule.
@@ -36,30 +37,37 @@ all of which are optional
 
   **NOTE**: this is mutually exclusive with rule
 
-### string param type
+### Param types: string and int
+
+#### string
 
 This is the default type for parameters.
 
 Functions available in rules:
 
-- len
-- empty (shorthand for `len | eq 0`)
-- oneOf
-- notIn (shorthand for `not oneOf`)
+| Name    | Description                                                                |  Rule Example                   |
+| ------- | -------------------------------------------------------------------------- | ------------------------------- |
+| `len`   | Counts number of chars in the string, returns an int                       | `len |  ne 4`                   |
+| `empty` | this is a shorthand for `len |  eq 0`                                      | `len |  not empty`              |
+| `oneOf` | checks the value for membership in a space-separated list of other strings | `oneOf apple blackberry cherry` |
+| `notIn` | this is a shorthand for `not oneOf`                                        | `notIn lions tigers bears`      |
 
-### int param type
+#### int
 
-This is the first type added to parameters.
+This is the first type added to parameters. Like `string`, this type can be
+inferred from the default value.
 
-Extensions
+Functions available in rules:
 
-- min
-- max
-- range (shorthand for `and (min x) (max y)`
-- isEven
-- isOdd
+| Name     | Description                                 | Rule Example   |
+| -------- | ------------------------------------------- | -------------- |
+| `min`    | is the same as `param.Value >= arg`         | `min 45`       |
+| `max`    | is the same as `param.Value <= arg`         | `max 8`        |
+| `range`  | this is shorthand for `and (min x) (max y)` | `range 4 12`   |
+| `isEven` | is the same as `param.Value % 2 == 0`       | `len | isEven` |
+| `isOdd`  | this is shorthand for `not isEven`          | `len | isOdd`  |
 
-min, max, and range are inclusive operations (>=, <=)
+### Examples
 
 These snippets should validate:
 
@@ -139,6 +147,12 @@ param "unsupported_extension" {
 
 #### Implementation Notes for later
 
+The expression is
+  injected into a validation template, which is then rendered with the value of
+  the param. If the template renders a truthy string and no errors, then the
+  param is valid.  Otherwise, it is invalid, and an error is returned with the
+  text from err.  The validation template checks the type of the value first
+  automatically.
 Validate takes a list of strings and injects them into this template:
 
 ```
@@ -151,26 +165,21 @@ should have an internal function for rearranging these for other funcs.) Each
 validation returns an error value. If a validation returns nil, then it is
 valid.
 
-## 6 Months
+## Future Work
 
-This is what the syntax will look like six months from now. Most of the work
+This is what the syntax will look like in future versions. Most of the work
 will go to adding new types and extensions for them.
 
-### decimal
 
-Represents floating point numbers. This can be inferred, along with ints and strings.
+| Type      | Inferred? | What it represents                                                           |
+| --------- | --------- | ---------------------------------------------------------------------------- |
+| decimal   | yes       | floating point numbers and percentages                                       |
+| ipv4      | no        | IPv4 addresses                                                               |
+| ipv6      | no        | IPv6 addresses                                                               |
+| CIDR      | no        | CIDR subnet notation                                                         |
+| blocksize | no        | storage capacity, in either number + unit (8MiB) or percentage of disk space |
 
-### ipv4, ipv6, cidr
-
-Represents IP addresses and subnets. These types are NOT inferred from the default.
-
-
-### blocksize
-
-This type represents storage capacity, either in units (MB or MiB) or % of
-diskspace. This type is NOT inferred from the default value. You can use any of
-the extensions that you use with ints or decimals, along with others.
-
+### HCL Examples
 
 These are valid:
 
@@ -190,14 +199,11 @@ param "vm_size" {
 }
 ```
 
-The same invalidations apply from the [Demo](#demo-&-first-release). The list
+The same invalidations apply from the [Demo](#demo--first-release). The list
 of valid types and extensions for those types would be added to the list
 output.
 
-## 1 Year
-
-This is what the syntax will look like one year from now. In this timeframe, I
-assume that there is an easy way for users to load in third-party code
+This is an example that assumes that there is some way to load in third-party modules
 
 ```
 param.ruleset "gpg_key" {
