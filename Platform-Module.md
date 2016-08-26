@@ -34,8 +34,6 @@ file.content "platformData" {
   content     = "Detected {{ platform.Name }} ({{ platform.OS }}) {{ platform.Version}} {{ platform.LinuxDistribution}}"
 }
 
-output
-
 ```
 
 output:
