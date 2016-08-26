@@ -47,8 +47,8 @@ Functions available in rules:
 
 | Name    | Description                                              | Rule Example                    |
 | ------- | -------------------------------------------------------- | ------------------------------- |
-| `len`   | Counts number of chars in the string, returns an int     | `len ^  ne 4`                   |
-| `empty` | this is a shorthand for `len ^  eq 0`                    | `len ^  not empty`              |
+| `len`   | Counts number of chars in the string, returns an int     | `len |  ne 4`                   |
+| `empty` | this is a shorthand for `len |  eq 0`                    | `len |  not empty`              |
 | `oneOf` | checks for value's membership in a list of other strings | `oneOf apple blackberry cherry` |
 | `notIn` | this is a shorthand for `not oneOf`                      | `notIn lions tigers bears`      |
 
