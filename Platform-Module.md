@@ -13,10 +13,11 @@ Platform data is available as a variable to functions and templates:
 ```
 
 ###Available data
+- `platform.Name`: Operating System Name: `{ Alpine Linux v3.4, Mac OS X, CentOS Linux 7 (Core) }` 
 - `platform.OS`: sourced from golang `runtime.GOOS`. `{ linux, darwin, windows...}`
 - `platform.Version`: OS Version
 - `platform.Build`: build ID if available 
-- `platform.LinuxDistribution`: Linux distribution
+- `platform.LinuxDistribution`: Linux distribution `{ alpine, centos, coreos, debian, ubuntu, ... }`
 - `platform.Like`: similar Linux platforms (for example `centos` is like `rhel, fedora`)
 
 ###Examples:
