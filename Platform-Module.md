@@ -16,7 +16,7 @@ Platform data is available as a variable to functions and templates:
 - `platform.OS`: sourced from golang `runtime.GOOS`. `{ linux, darwin, windows...}`
 - `platform.Version`: OS Version
 - `platform.Build`: build ID if available 
-- `platform.LinuxDistribution: Linux distribution
+- `platform.LinuxDistribution`: Linux distribution
 - `platform.Like`: similar Linux platforms (for example `centos` is like `rhel, fedora`)
 
 ###Examples:
