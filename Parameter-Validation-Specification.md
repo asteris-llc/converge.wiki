@@ -13,7 +13,7 @@ all of which are optional
 - `default`: if this is not included, then the user must provide a value
   elsewhere, either in another part of the hcl file, cli args, or env vars
 - `type`: the value must either be `string` or `int`. If this is not provided,
-  its value is inferred from default, or its set to string.
+  its value is inferred from default, or it's set to string.
 - rule: this is a constraint on what values are considered valid. This block
   provides an expression, and an error message. The expression is injected into
   a validation template, which is then rendered with the value of the param. If
@@ -107,22 +107,33 @@ param "cipher" {
 ```
 
 
-These snippets would NOT validate:
+Along with params that don't pass validation, these snippets will fail with
+additional errors:
 
 ```
+# this throws an error:
+# "float32 is an unsupported type.
+# Use one of these instead:
+# {{list of supported types}}"
 param "unsupported_type" {
     type = float32,
-    validate = [
+    rules = [
         "isEven",
+        "range 1 34",
     ]
 }
 
+# this throws an error:
+# "isPrime is an unsupported extension for type int.
+# Use one of these instead:
+# {{list of supported extensions}}"
 param "unsupported_extension" {
     default = 7,
     type = int,
-    validate = [
-        "isPrime",
-    ]
+    rule "check for primes" {
+        must = "isPrime",
+        err = "primes are magical"
+    }
 }
 ```
 
@@ -142,6 +153,9 @@ valid.
 
 ## 6 Months
 
+This is what the syntax will look like six months from now. Most of the work
+will go to adding new types and extensions for them.
+
 ### decimal
 
 Represents floating point numbers. This can be inferred, along with ints and strings.
@@ -150,14 +164,12 @@ Represents floating point numbers. This can be inferred, along with ints and str
 
 Represents IP addresses and subnets. These types are NOT inferred from the default.
 
-Extensions
-
 
 ### blocksize
 
-This type represents storage capacity, either in units (MB or MiB) or % of diskspace
-
-
+This type represents storage capacity, either in units (MB or MiB) or % of
+diskspace. This type is NOT inferred from the default value. You can use any of
+the extensions that you use with ints or decimals, along with others.
 
 
 These are valid:
@@ -178,14 +190,18 @@ param "vm_size" {
 }
 ```
 
+The same invalidations apply from the [Demo](#demo-&-first-release). The list
+of valid types and extensions for those types would be added to the list
+output.
+
 ## 1 Year
 
-Load custom types and validator funcs
+This is what the syntax will look like one year from now. In this timeframe, I
+assume that there is an easy way for users to load in third-party code
 
 ```
 param.ruleset "gpg_key" {
     # this assumes some loading/registering process for 3rd party code
-    load = user.custom
     type = custom.GpgKey
     # $param is the value passed into the ruleset
     rule "passphrase_protected" {
@@ -205,3 +221,7 @@ param "public_key" {
     ]
 }
 ```
+
+Users defining their own validators and types will have to write those error
+messages. However, all of their messages will be prepended with "The module
+loaded at line X did this..."
