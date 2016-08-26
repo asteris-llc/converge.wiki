@@ -1,6 +1,11 @@
+# Converge Parameter Validation: a functional specification
+
+This func spec describes how param validation works at three times in the
+future: our first release, six months from now, and a year from now.
+
 ## Demo & First Release
 
-### How it works
+### overview
 
 there are three keys for each param: default, type, and either rules or rule,
 all of which are optional
@@ -23,17 +28,19 @@ all of which are optional
     This rule can pass validation with permission. If it fails, then the
     current converge command returns 1, and shows the error message. The user
     is prompted, and can override the rule.
+
   **NOTE**: this is mutually exclusive with rules
 - rules: this takes a list of strings. Each string is treated like a "must"
   rule, which a sensible err message. All the rules must pass for this param to
   be valid.
+
   **NOTE**: this is mutually exclusive with rule
 
 ### string param type
 
 This is the default type for parameters.
 
-Extensions
+Functions available in rules:
 
 - len
 - empty (shorthand for `len | eq 0`)
@@ -92,7 +99,7 @@ param "hostname" {
 param "cipher" {
     rules = [
         "oneOf Rijndael Serpent Twofish",
-        "notIn DES",
+        "notIn DES Blowfish",
     ]
 }
 
