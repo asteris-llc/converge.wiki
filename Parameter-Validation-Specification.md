@@ -33,6 +33,8 @@ all of which are optional
 
 This is the default type for parameters.
 
+Extensions
+
 - len
 - empty (shorthand for `len | eq 0`)
 - oneOf
@@ -41,6 +43,8 @@ This is the default type for parameters.
 ### int param type
 
 This is the first type added to parameters.
+
+Extensions
 
 - min
 - max
@@ -135,13 +139,16 @@ valid.
 
 Represents floating point numbers. This can be inferred, along with ints and strings.
 
-### ipv4, ipv6
+### ipv4, ipv6, cidr
 
-These two types represent IP addresses for v4 and v6, respectively. This type can NOT be inferred
+Represents IP addresses and subnets. These types are NOT inferred from the default.
 
-### cidr
+Extensions
+
 
 ### blocksize
+
+This type represents storage capacity, either in units (MB or MiB) or % of diskspace
 
 
 
@@ -173,13 +180,13 @@ param.ruleset "gpg_key" {
     # this assumes some loading/registering process for 3rd party code
     load = user.custom
     type = custom.GpgKey
-    # $param stands
+    # $param is the value passed into the ruleset
     rule "passphrase_protected" {
         must = "custom.isPassphraseProtected $param"
         msg = "gpg key is not passphrase protected"
     }
     rule "is_signed_by_Bob" {
-        must = "custom.isSignedBy $param"
+        must = "custom.isSignedBy $param {{param `fingerprint.bob`}}"
         msg = "Bob did not sign this key!"
     }
 
