@@ -6,7 +6,7 @@
   - [Call Count and Ordering Guarantees](#call-count-and-ordering-guarantees)
   - [Side Effects](#side-effects)
   - [Unresolvable Nodes](#unresolvable-nodes)
-- [HCL Value Passing Usage:](#hcl-value-passing-usage:)
+- [Value Passing Internals:](#value-passing-internals:)
 
 
 # Value Passing as a Template Language Construct<a id="orgheadline4"></a>
@@ -181,4 +181,8 @@ The system behavior with relation to undefined nodes are shown as follows:
     Summary: 0 errors, 1 changes
     1 node(s) depend on effectful results and may change
 
-# HCL Value Passing Usage:<a id="orgheadline9"></a>
+# Value Passing Internals:<a id="orgheadline9"></a>
+
+This section describes the internal implementation of value passing
+with an emphasis on understanding the requirements to support value
+passing at the per-module level.
