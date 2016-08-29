@@ -18,7 +18,7 @@ A parameter's type defines the basic kind or encoding of inputs. This matches up
 with type systems in programming languages in general.
 
 A parameter's rules are additional constraints that define good inputs. Each
-type has a set of rules associated with it.
+type has a set of rules associated with it, and are provided as template functions.
 
 ### Param types
 
@@ -83,13 +83,14 @@ param "goldilock's password" {
 
 The param block may have any or none of these fields:
 
-| Name      | Input                   | Description                                                             | If this is omitted...                                   |
-|-----------|-------------------------|-------------------------------------------------------------------------|---------------------------------------------------------|
-| `default` | any plaintext           | the value of the param, if not overridden by other config               | the user must provide a value elsewhere                 |
-| `type`    | `string` or `int`       | what kind of values can be assigned to this param                       | it's inferred from `default`, or falls back on `string` |
-| `must`    | any array of predicates | If any fail, exit with return code 2                                    | only the type validator is processed                    |
-| `should`  | any array of predicates | If any fail, exit with return code 1                                    | only the type validator is processed                    |
-| `ruleset` | the name of a `ruleset` | loads a ruleset module, passing in the value to the `argument` variable | no rulesets are loaded                                  |
+| Name          | Input                                    | Description                                                             | If this is omitted...                                   |
+|---------------|------------------------------------------|-------------------------------------------------------------------------|---------------------------------------------------------|
+| `description` | any plaintext                            | documentation for the param                                             | ???                                                     |
+| `default`     | a literal value or a template expression | the value of the param, if not overridden by other config               | the user must provide a value elsewhere                 |
+| `type`        | `string` or `int`                        | what kind of values can be assigned to this param                       | it's inferred from `default`, or falls back on `string` |
+| `must`        | any array of predicates                  | If any fail, exit with return code 2                                    | only the type validator is processed                    |
+| `should`      | any array of predicates                  | If any fail, exit with return code 1                                    | only the type validator is processed                    |
+| `ruleset`     | the name of a `ruleset`                  | loads a ruleset module, passing in the value to the `argument` variable | no rulesets are loaded                                  |
 
 #### ruleset
 
@@ -126,7 +127,7 @@ param "name" { }
 # type is string
 
 param "quorum" {
-    description = "quorum works best with odd numbered peers"
+    description = "this works best with odd numbered peers"
     type = int
 
     should = [
@@ -253,33 +254,3 @@ param "vm_size" {
 The same invalidations apply from the [Demo](#demo--first-release). The list
 of valid types and extensions for those types would be added to the list
 output.
-
-This is an example that assumes that there is some way to load in third-party modules
-
-```hcl
-param.ruleset "gpg_key" "$key" {
-    # this assumes some loading/registering process for 3rd party code
-    type = custom.GpgKey
-    rule "must" {
-        description = "gpg key must be passphrase protected"
-        checklist = [
-            "custom.isPassphraseProtected $key",
-        ]
-    }
-    rule "must" {
-        description = "Bob did not sign this key!"
-        checklist = [
-            "custom.isSignedBy $key {{param `fingerprint.bob`}}",
-        ]
-    }
-
-}
-
-param "public_key" {
-    ruleset = "gpg_key"
-}
-```
-
-Users defining their own validators and types will have to write those error
-messages. However, all of their messages will be prepended with "The module
-loaded at line X did this..."
