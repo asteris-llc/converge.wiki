@@ -243,8 +243,9 @@ will go to adding new types and extensions for them.
 
 
 | Type      | Inferred? | What it represents                                          |
-| --------- | --------- | ----------------------------------------------------------- |
+|-----------|-----------|-------------------------------------------------------------|
 | decimal   | yes       | floating point numbers and percentages                      |
+| url       | no        | URLs, including protocall, but not including GET args       |
 | ipv4      | no        | IPv4 addresses                                              |
 | ipv6      | no        | IPv6 addresses                                              |
 | CIDR      | no        | CIDR subnet notation                                        |
