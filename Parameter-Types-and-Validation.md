@@ -228,9 +228,7 @@ returned with the text from err.  The validation template checks the type of
 the value first automatically.  Validate takes a list of strings and injects
 them into this template:
 
-```
-{{ . | $expression }}
-```
+    {{ . | $expression }}
 
 Because of how values are piped between expressions in go templates, function
 calls in expressions take the provided value as their last argument. (aside: we
@@ -238,16 +236,34 @@ should have an internal function for rearranging these for other funcs.) Each
 validation returns an error value. If a validation returns nil, then it is
 valid.
 
-## Future Work
+## Future Work: a general type system
 
-This is what the syntax will look like in future versions. Most of the work
-will go to adding new types and extensions for them.
+The direction we would like to go in is to have the type system as a core
+feature of converge generally, rather than just for param validation or other
+use cases.
 
+With this feature, any converge operation can have type associated with it.
+This includes parameters as it did before, but it also includes data that is
+passed between modules. 
+
+```hcl
+group "muppets" {
+    output "gid" {
+        type = int
+        # if data is not specified, data = "{{ .Value }}"
+        data = "{{ .Value.gid }}"
+    }
+}
+
+user "kermit" {
+    group = "{{ input group.muppets.gid }}"
+}
+```
 
 | Type      | Inferred? | What it represents                                          |
 |-----------|-----------|-------------------------------------------------------------|
 | decimal   | yes       | floating point numbers and percentages                      |
-| url       | no        | URLs, including protocall, but not including GET args       |
+| url       | no        | URLs, including protocol, but not including GET args       |
 | ipv4      | no        | IPv4 addresses                                              |
 | ipv6      | no        | IPv6 addresses                                              |
 | CIDR      | no        | CIDR subnet notation                                        |
