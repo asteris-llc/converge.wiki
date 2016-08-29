@@ -30,9 +30,9 @@ This is the default type for parameters.
 Functions available in rules and predicates:
 
 | Name    | Description                                              | Rule Example                    |
-| ------- | -------------------------------------------------------- | ------------------------------- |
+|---------|----------------------------------------------------------|---------------------------------|
 | `len`   | Counts number of chars in the string, returns an int     | `len |  ne 4`                   |
-| `empty` | this is a shorthand for `len |  eq 0`                    | `len |  not empty`              |
+| `empty` | this is a shorthand for `len |  eq 0`                    | `not empty`                     |
 | `oneOf` | checks for value's membership in a list of other strings | `oneOf apple blackberry cherry` |
 | `notIn` | this is a shorthand for `not oneOf`                      | `notIn lions tigers bears`      |
 
@@ -44,7 +44,7 @@ inferred from the default value.
 Functions available in rules and predicates:
 
 | Name     | Description                                 | Rule Example   |
-| -------- | ------------------------------------------- | -------------- |
+|----------|---------------------------------------------|----------------|
 | `min`    | is the same as `param.Value >= arg`         | `min 45`       |
 | `max`    | is the same as `param.Value <= arg`         | `max 8`        |
 | `range`  | this is shorthand for `and (min x) (max y)` | `range 4 12`   |
@@ -100,10 +100,10 @@ converge when a param does not validate.
 
 Options for `<level>`:
 
-| Name   | Description                                                               |
-|--------|---------------------------------------------------------------------------|
-| must   | this _must_ pass validation, or the current task exits with return code 2 |
-| should | if validation doesn't pass, warn the user and exit with return code 1     |
+| Name   | Description                                  |
+|--------|----------------------------------------------|
+| should | if validation fails, exit with return code 1 |
+| must   | if validation fails, exit with return code 2 |
 
 #### rules
 
