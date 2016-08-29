@@ -100,11 +100,10 @@ converge when a param does not validate.
 
 Options for `<level>`:
 
-| Name | Description                                                                                                                        |
-|------|------------------------------------------------------------------------------------------------------------------------------------|
-| must | this _must_ pass validation, or the current task exits with return code 2                                                          |
-| warn | if validation doesn't pass, warn the user and exit with return code 1                                                              |
-| ask  | if validation doesn't pass the first time, ask the user if it is okay to continue. If user says "no", then exit with return code 1 |
+| Name   | Description                                                               |
+|--------|---------------------------------------------------------------------------|
+| must   | this _must_ pass validation, or the current task exits with return code 2 |
+| should | if validation doesn't pass, warn the user and exit with return code 1     |
 
 #### rules
 
@@ -150,7 +149,7 @@ param "quorum" {
     type = int
 
     rule {
-        warn = "isOdd"
+        should = "isOdd"
         err = "use an odd number of nodes for fault tolerance"
     }
 
@@ -168,7 +167,7 @@ param "blocksize" {
     ]
 }
 
-param "hostname" {
+param "password" {
     # type defaults to string
     rules = [
         "len | range 5 25",
@@ -294,9 +293,7 @@ param.ruleset "gpg_key" {
 }
 
 param "public_key" {
-    rules = [
-        "ruleset gpg_key {{file `key`}}
-    ]
+    ruleset = "gpg_key {{file `key`}}"
 }
 ```
 
