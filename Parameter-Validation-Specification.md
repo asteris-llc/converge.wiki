@@ -1,6 +1,7 @@
 # Converge Parameter Validation: a functional specification
 
 Owner: Sam Hatfield (@sehqlr)
+
 Date/Version: 2016-08-26
 
 ## Demo & First Release
