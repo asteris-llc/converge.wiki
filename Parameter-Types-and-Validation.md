@@ -59,8 +59,7 @@ Functions available in rules and predicates:
 A "rule" is a more specific constraint for a parameter. They are represented as
 a partial text/template expression, with the value of the parameter piped in.
 
-Params are configured in an HCL block, with the following fields: default,
-type, and either rule or rules.
+Params are configured in an HCL block, like so:
 
 ```
 param "<name>" {
@@ -71,20 +70,21 @@ param "<name>" {
 }
 ```
 
-Any or none of these:
+The param block may have any or none of these fields:
 
-| Name    | Input             | Description                                               | Notes                                                                                 |
-|---------|-------------------|-----------------------------------------------------------|---------------------------------------------------------------------------------------|
-| default | any plaintext     | the value of the param, if not overridden by other config | If this is not included, then the user must provide a value elsewhere                 |
-| type    | `string` or `int` | what kind of values can be assigned to this param         | if this is not included, then it's inferred from `default`, or falls back on `string` |
+| Name      | Input             | Description                                               | Notes                                                                                 |
+|-----------|-------------------|-----------------------------------------------------------|---------------------------------------------------------------------------------------|
+| `default` | any plaintext     | the value of the param, if not overridden by other config | If this is not included, then the user must provide a value elsewhere                 |
+| `type`    | `string` or `int` | what kind of values can be assigned to this param         | if this is not included, then it's inferred from `default`, or falls back on `string` |
 
-Only one of these:
+The param block may have only one of these fields:
 
-| Name    | Input                   | Description                                  | Notes                                                                |
-|---------|-------------------------|----------------------------------------------|----------------------------------------------------------------------|
-| rule    | nested HCL block        | a single test to validate the parameter      | the syntax for the rule block is described below                     |
-| rules   | an array of predicates  | rule blocks condensed into a shorthand form  | Each string is parsed as a `must` rule with a standard error message |
-| ruleset | name of a ruleset block | a ruleset is modularized collection of rules | rulesets are defined in their own block, see below                   |
+| Name      | Input                   | Description                                  | Notes                                                                |
+|-----------|-------------------------|----------------------------------------------|----------------------------------------------------------------------|
+| `rule`    | nested HCL block        | a single test to validate the parameter      | the syntax for the rule block is described below                     |
+| `rules`   | an array of predicates  | rule blocks condensed into a shorthand form  | Each string is parsed as a `must` rule with a standard error message |
+| `ruleset` | name of a ruleset block | a ruleset is modularized collection of rules | rulesets are defined in their own block, see below                   |
+| (omitted) | none                    | if no rules are set at all                   | only the type of the value is checked                                |
 
 #### rule
 
