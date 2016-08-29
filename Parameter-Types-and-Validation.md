@@ -8,15 +8,17 @@ Date/Version: 2016-08-26
 
 ### Overview
 
-The param configuration allows users to declare values that are:
+The `param` configuration allows users to declare values that are:
 
 - immutable, as in, they will not be altered during converge operations
 - easily referenced in other parts of your converge configuration, using the `param` keyword
+- validated with types and rules, to make sure bad inputs are not introduced into the system
 
-The syntax aims to allow users to validate and constrain their params so that
-bad input is not introduced into a system managed by converge. The principle
-ways it does this is by allowing users to define a type of input, and
-additional constraints, called "rules."
+A parameter's type defines the basic kind or encoding of inputs. This matches up
+with type systems in programming languages in general.
+
+A parameter's rules are additional constraints that define good inputs. Each
+type has a set of rules associated with it.
 
 ### Param types
 
