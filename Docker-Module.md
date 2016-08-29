@@ -1,5 +1,3 @@
-# Docker Resource
-
 ## Overview
 
 The `docker` module allow you to manipulate the docker daemon on the host.
