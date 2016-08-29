@@ -2,7 +2,7 @@
 
 Owner: Sam Hatfield (@sehqlr)
 
-Date/Version: 2016-08-26
+Date/Version: 2016-08-29
 
 ## Demo & First Release
 
@@ -54,7 +54,7 @@ Functions available in rules and predicates:
 | `isEven` | is the same as `param.Value % 2 == 0`       | `len | isEven` |
 | `isOdd`  | this is shorthand for `not isEven`          | `len | isOdd`  |
 
-### rules syntax
+### param syntax
 
 A "rule" is a more specific constraint for a parameter. They are represented as
 a partial text/template expression, with the value of the parameter piped in.
@@ -64,75 +64,52 @@ Params are configured in an HCL block, like so:
 ```hcl
 param "<name>" {
     # all of these fields are optional
-    default = <value>,
-    type = <string|int>,
-    <rule|rules|ruleset> = <definition>,
+    default = <value>
+    description = <text>
+    type = <string|int>
+    <must|should|ruleset> = <test|ruleset name>
 }
-```
 
-The param block may have any or none of these fields:
-
-| Name      | Input             | Description                                               | Notes                                                                                 |
-|-----------|-------------------|-----------------------------------------------------------|---------------------------------------------------------------------------------------|
-| `default` | any plaintext     | the value of the param, if not overridden by other config | If this is not included, then the user must provide a value elsewhere                 |
-| `type`    | `string` or `int` | what kind of values can be assigned to this param         | if this is not included, then it's inferred from `default`, or falls back on `string` |
-
-The param block may have only one of these fields:
-
-| Name      | Input                   | Description                                  | Notes                                                                |
-|-----------|-------------------------|----------------------------------------------|----------------------------------------------------------------------|
-| `rule`    | nested HCL block        | a single test to validate the parameter      | the syntax for the rule block is described below                     |
-| `rules`   | an array of predicates  | rule blocks condensed into a shorthand form  | Each string is parsed as a `must` rule with a standard error message |
-| `ruleset` | name of a ruleset block | a ruleset is modularized collection of rules | rulesets are defined in their own block, see below                   |
-| (omitted) | none                    | if no rules are set at all                   | only the type of the value is checked                                |
-
-#### rule
-
-```hcl
-param "<name>"
-    ...
-    rule {
-        <level> = "<predicate>"
-        err = "<message>"
-}
-```
-
-The `err` field is required, and one, and only one, of the options for
-`<level>` must be present. The field used defines the behavior of
-converge when a param does not validate.
-
-Options for `<level>`:
-
-| Name   | Description                                  |
-|--------|----------------------------------------------|
-| should | if validation fails, exit with return code 1 |
-| must   | if validation fails, exit with return code 2 |
-
-#### rules
-
-```hcl
+# Example
 param "goldilock's password" {
+    description = "not too long, not too short, it's juuust right"
     type = int
-    rules = [
+    must = [
         "len | range 8 12",
         "ne password",
     ]
 }
 ```
 
+The param block may have any or none of these fields:
+
+| Name      | Input                   | Description                                                             | If this is omitted...                                   |
+|-----------|-------------------------|-------------------------------------------------------------------------|---------------------------------------------------------|
+| `default` | any plaintext           | the value of the param, if not overridden by other config               | the user must provide a value elsewhere                 |
+| `type`    | `string` or `int`       | what kind of values can be assigned to this param                       | it's inferred from `default`, or falls back on `string` |
+| `must`    | any array of predicates | If any fail, exit with return code 2                                    | only the type validator is processed                    |
+| `should`  | any array of predicates | If any fail, exit with return code 1                                    | only the type validator is processed                    |
+| `ruleset` | the name of a `ruleset` | loads a ruleset module, passing in the value to the `argument` variable | no rulesets are loaded                                  |
+
 #### ruleset
 
-The argument passed to the ruleset is named by the `<argument>` field. You can refer to that value in the predicates with `$argument`.
+The argument passed to the ruleset is named by the `<argument>` field. You can
+refer to that value in the predicates with `$argument`. The `level` can be
+`must` or `should`, and follows the same semantics. The checklist replaces the
+function of `must` and `should` within params blocks
 
 ```hcl
 param.ruleset "<name>" "<argument>" {
     type = "<string|int>"
-    add "<name>" {
+    rule "<level>" {
         description = "<description>"
-        <level> = "<predicate>"
-        err = "<message>"
+        checklist = [
+            "<test>",
+            "<test>",
+            ...
+        ]
     }
-    add "<name>" {
+    rule "<level>" {
         ...
     }
     ...
@@ -149,36 +126,35 @@ param "name" { }
 # type is string
 
 param "quorum" {
+    description = "quorum works best with odd numbered peers"
     type = int
 
-    rule {
-        should = "isOdd"
-        err = "use an odd number of nodes for fault tolerance"
-    }
+    should = [
+        "isOdd"
+    ]
 
-    rule {
-        must = "min 1"
-        err = "you have to have at least one control node!"
-    }
+    must = [
+        "min 1"
+    ]
 }
 
 param "blocksize" {
     default = 128,
     # type is inferred from default
-    rules = [
+    must = [
         "range 50 512",
     ]
 }
 
 param "password" {
     # type defaults to string
-    rules = [
+    should = [
         "len | range 5 25",
     ]
 }
 
 param "cipher" {
-    rules = [
+    must = [
         "oneOf Rijndael Serpent Twofish",
         "notIn DES Blowfish",
     ]
@@ -199,7 +175,7 @@ additional errors:
 # {{list of supported types}}"
 param "unsupported_type" {
     type = float32,
-    rules = [
+    must = [
         "isEven",
         "range 1 34",
     ]
@@ -210,12 +186,12 @@ param "unsupported_type" {
 # Use one of these instead:
 # {{list of supported extensions}}"
 param "unsupported_extension" {
-    default = 7,
-    type = int,
-    rule {
-        must = "isPrime",
-        err = "primes are magical"
-    }
+    description = "primes are magical"
+    default = 7
+    type = int
+    must = [
+        "isPrime",
+    ]
 }
 ```
 
@@ -238,32 +214,17 @@ valid.
 
 ## Future Work: a general type system
 
-The direction we would like to go in is to have the type system as a core
-feature of converge generally, rather than just for param validation or other
-use cases.
+The direction I would like to go in is to have the type system as a core
+feature of converge generally, rather than just for param validation.
 
-With this feature, any converge operation can have type associated with it.
-This includes parameters as it did before, but it also includes data that is
-passed between modules. 
-
-```hcl
-group "muppets" {
-    output "gid" {
-        type = int
-        # if data is not specified, data = "{{ .Value }}"
-        data = "{{ .Value.gid }}"
-    }
-}
-
-user "kermit" {
-    group = "{{ input group.muppets.gid }}"
-}
-```
+With this feature, nodes' values have types associated with them.
+This includes parameters as it did before, but it also includes values passed
+between modules.
 
 | Type      | Inferred? | What it represents                                          |
 |-----------|-----------|-------------------------------------------------------------|
 | decimal   | yes       | floating point numbers and percentages                      |
-| url       | no        | URLs, including protocol, but not including GET args       |
+| url       | no        | URLs, including protocol, but not including GET args        |
 | ipv4      | no        | IPv4 addresses                                              |
 | ipv6      | no        | IPv6 addresses                                              |
 | CIDR      | no        | CIDR subnet notation                                        |
@@ -283,7 +244,7 @@ param "dns_server" {
 param "vm_size" {
     default = 128MiB,
     type = blocksize,
-    rules = [
+    must = [
         "range 50MiB 512MiB",
     ]
 }
@@ -296,23 +257,26 @@ output.
 This is an example that assumes that there is some way to load in third-party modules
 
 ```hcl
-param.ruleset "gpg_key" {
+param.ruleset "gpg_key" "$key" {
     # this assumes some loading/registering process for 3rd party code
     type = custom.GpgKey
-    # $param is the value passed into the ruleset
-    rule "passphrase_protected" {
-        must = "custom.isPassphraseProtected $param"
-        msg = "gpg key is not passphrase protected"
+    rule "must" {
+        description = "gpg key must be passphrase protected"
+        checklist = [
+            "custom.isPassphraseProtected $key",
+        ]
     }
-    rule "is_signed_by_Bob" {
-        must = "custom.isSignedBy $param {{param `fingerprint.bob`}}"
-        msg = "Bob did not sign this key!"
+    rule "must" {
+        description = "Bob did not sign this key!"
+        checklist = [
+            "custom.isSignedBy $key {{param `fingerprint.bob`}}",
+        ]
     }
 
 }
 
 param "public_key" {
-    ruleset = "gpg_key {{file `key`}}"
+    ruleset = "gpg_key"
 }
 ```
 
