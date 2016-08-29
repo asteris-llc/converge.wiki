@@ -61,7 +61,7 @@ a partial text/template expression, with the value of the parameter piped in.
 
 Params are configured in an HCL block, like so:
 
-```
+```hcl
 param "<name>" {
     # all of these fields are optional
     default = <value>,
@@ -88,7 +88,7 @@ The param block may have only one of these fields:
 
 #### rule
 
-```
+```hcl
 param "<name>"
     ...
     rule {
@@ -110,7 +110,7 @@ Options for `<level>`:
 
 #### rules
 
-```
+```hcl
 param "goldilock's password" {
     type = int
     rules = [
@@ -124,7 +124,7 @@ param "goldilock's password" {
 
 The argument passed to the ruleset is named by the `<argument>` field. You can refer to that value in the predicates with `$argument`.
 
-```
+```hcl
 param.ruleset "<name>" "<argument>" {
     type = "<string|int>"
     add "<name>" {
@@ -144,7 +144,7 @@ param.ruleset "<name>" "<argument>" {
 
 These snippets will validate:
 
-```
+```hcl
 param "name" { }
 # type is string
 
@@ -184,7 +184,6 @@ param "cipher" {
     ]
 }
 
-
 ```
 
 
@@ -193,7 +192,7 @@ param "cipher" {
 Along with params that don't pass validation, these snippets will fail with
 additional errors:
 
-```
+```hcl
 # this throws an error:
 # "float32 is an unsupported type.
 # Use one of these instead:
@@ -258,7 +257,7 @@ will go to adding new types and extensions for them.
 
 These are valid:
 
-```
+```hcl
 param "dns_server" {
     default = 8.8.8.8
     type = ipv4
@@ -280,7 +279,7 @@ output.
 
 This is an example that assumes that there is some way to load in third-party modules
 
-```
+```hcl
 param.ruleset "gpg_key" {
     # this assumes some loading/registering process for 3rd party code
     type = custom.GpgKey
