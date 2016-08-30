@@ -67,18 +67,30 @@ param "<name>" {
     default = <value>
     description = <text>
     type = <string|int>
-    <must|should|ruleset> = <test|ruleset name>
+    rule {
+       description = <description>
+       must = [
+
+       ]
+       should = [
+
+       ]
+    }
 }
 
 # Example
 param "goldilock's password" {
-    description = "not too long, not too short, it's juuust right"
     type = int
-    must = [
-        "len | range 8 12",
-        "ne password",
-    ]
+    rule {
+        must = [
+            "len | range 8 12",
+            "ne password",
+        ]
+        description = "not too long, not too short, it's juuust right"
+    }
+
 }
+
 ```
 
 The param block may have any or none of these fields:
@@ -90,33 +102,6 @@ The param block may have any or none of these fields:
 | `type`        | `string` or `int`                        | what kind of values can be assigned to this param                       | it's inferred from `default`, or falls back on `string` |
 | `must`        | any array of predicates                  | If any fail, exit with return code 2                                    | only the type validator is processed                    |
 | `should`      | any array of predicates                  | If any fail, exit with return code 1                                    | only the type validator is processed                    |
-| `ruleset`     | the name of a `ruleset`                  | loads a ruleset module, passing in the value to the `argument` variable | no rulesets are loaded                                  |
-
-#### ruleset
-
-The argument passed to the ruleset is named by the `<argument>` field. You can
-refer to that value in the predicates with `$argument`. The `level` can be
-`must` or `should`, and follows the same semantics. The checklist replaces the
-function of `must` and `should` within params blocks
-
-```hcl
-param.ruleset "<name>" "<argument>" {
-    type = "<string|int>"
-    rule "<level>" {
-        description = "<description>"
-        checklist = [
-            "<test>",
-            "<test>",
-            ...
-        ]
-    }
-    rule "<level>" {
-        ...
-    }
-    ...
-}
-```
-
 
 ### Good HCL Examples
 
@@ -212,45 +197,3 @@ calls in expressions take the provided value as their last argument. (aside: we
 should have an internal function for rearranging these for other funcs.) Each
 validation returns an error value. If a validation returns nil, then it is
 valid.
-
-## Future Work: a general type system
-
-The direction I would like to go in is to have the type system as a core
-feature of converge generally, rather than just for param validation.
-
-With this feature, nodes' values have types associated with them.
-This includes parameters as it did before, but it also includes values passed
-between modules.
-
-| Type      | Inferred? | What it represents                                          |
-|-----------|-----------|-------------------------------------------------------------|
-| decimal   | yes       | floating point numbers and percentages                      |
-| url       | no        | URLs, including protocol, but not including GET args        |
-| ipv4      | no        | IPv4 addresses                                              |
-| ipv6      | no        | IPv6 addresses                                              |
-| CIDR      | no        | CIDR subnet notation                                        |
-| blocksize | no        | storage capacity as number + unit (8MiB) or % of disk space |
-
-### HCL Examples
-
-These are valid:
-
-```hcl
-param "dns_server" {
-    default = 8.8.8.8
-    type = ipv4
-    # validation is implicit
-}
-
-param "vm_size" {
-    default = 128MiB,
-    type = blocksize,
-    must = [
-        "range 50MiB 512MiB",
-    ]
-}
-```
-
-The same invalidations apply from the [Demo](#demo--first-release). The list
-of valid types and extensions for those types would be added to the list
-output.
