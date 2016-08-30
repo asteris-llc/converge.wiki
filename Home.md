@@ -6,5 +6,7 @@ Welcome to the converge wiki!
 
 [[Parameter Types and Validation]]
 
+[[Value Passing]]
+
 ###Modules
 [[Docker Module]]
