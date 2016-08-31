@@ -1,12 +1,14 @@
 ##Overview
 Converge outputs should be:
 
+```
 1. Easy to understand and reason about what is happening during a run
 2. consumable by external tools
 3. have varying levels of verbosity
 4. express status via return codes
 5. support live updates and overall progress
 6. summarize activity at the end of a run
+```
 
 ###Expressing output
 
