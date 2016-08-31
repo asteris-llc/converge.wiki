@@ -36,8 +36,9 @@ Fields:
 4. resource output
 
 
-#### Verbose output, command line mode:
-Verbose output can be expressed in Yaml format:
+#### Summary output, command line mode:
+At the end of a run summary output can be expressed in Yaml or other output formats. Yaml will be the default
+for a cli run:
 
 ```
 /directory.converge_ssl:
@@ -51,9 +52,10 @@ Verbose output can be expressed in Yaml format:
                        Result: "/etc/converge/ssl does not exist"
                        Status: Should Change
              
-              Resource Has Changes. Applying Deltas… 
+             
+             Resource Has Changes. Applying Deltas… 
 
-              Apply: Success
+             Apply: Success
                   Apply.Result:
                             directory.converge.ssl_destination: <no directory> -> "/etc/converge/ssl"
                             directory.converge_ssl.mode: undefined -> 0700
