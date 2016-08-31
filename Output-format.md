@@ -1,3 +1,14 @@
+##Overview
+The goal of the output of a converge run should be:
+
+1. Easy to understand and reason about what is happening during a run
+2. consumable by external tools
+3. have varying levels of verbosity
+4. express status via return codes
+
+
+###Examples
+Verbose output, command line mode:
 ```
 /directory.converge_ssl:
              Description: "Create converge ssl directory"
@@ -17,7 +28,7 @@
                             directory.converge.ssl_destination: <no directory> -> "/etc/converge/ssl"
                             directory.converge_ssl.mode: undefined -> 0700
 
-           Summary: 
+              Summary: 
                          2 successful changes
                          0 errors
 ```
