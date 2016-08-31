@@ -53,8 +53,12 @@ for a cli run:
                        Status: Should Change
              
              
-             Resource Has Changes. Applying Deltas… 
+             Check:
+               Summary: Resource Requires Changes. 
 
+             Apply:
+               Status: Apply Deltas
+ 
              Apply: Success
                   Apply.Result:
                             directory.converge.ssl_destination: <no directory> -> "/etc/converge/ssl"
