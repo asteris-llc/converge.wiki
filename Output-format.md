@@ -19,7 +19,7 @@ and rpc clients like a live-updating web UI:
 (6/21)  Apply.Task: /certstap_bin: "downloading https://dl.aster.is/certstrap-linux"
 (8/21)  Apply.Task: /docker_image.hyperkube: "pulling kubernetes/hyperkube:1.4.2…"
 (8/21)  Apply.Task: /docker_image.hyperkube: "Using default tag: latest"
-(8/21)  Apply.Task: /docker_image.hyperkube: "latest: Pulling from library/ubuntu"
+(8/21)  Apply.Task: /docker_image.hyperkube: "latest: Pulling from kubernetes/hyperkube:1.4.2"
 (8/21)  Apply.Task: /docker_image.hyperkube: "952132ac251a: Downloading [=================>                                ] 17.78 MB/49.73 MB"
 (8/21)  Apply.Task: /docker_image.hyperkube: "82659f8f1b76: Download complete"
 (6/21)  Apply.Task: /certstap_bin: "created /usr/bin/certstrap" 
