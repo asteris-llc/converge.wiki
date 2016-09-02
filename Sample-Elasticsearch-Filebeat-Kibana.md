@@ -28,7 +28,7 @@ end
 
 After running `vagrant up`, you should have a working Kibana instance backed by Elasticsearch. Filebeat is installed on the Vagrant host and is configured to send logs to Elasticsearch.
 
-## es.hcl
+## elk.hcl
 
 This is the hcl I am using. It is commented with notes, questions, and issues I ran into when trying to build this.
 
