@@ -26,9 +26,9 @@ and rpc clients like a live-updating web UI:
 (8/21)  Apply.Task: /docker_image.hyperkube: "latest: Pulling from kubernetes/hyperkube:1.4.2"
 (8/21)  Apply.Task: /docker_image.hyperkube: "952132ac251a: Downloading [=================>                                ] 17.78 MB/49.73 MB"
 (8/21)  Apply.Task: /docker_image.hyperkube: "82659f8f1b76: Download complete"
-(6/21)  Apply.Task: /certstap_bin: "created /usr/bin/certstrap" 
+(6/21)  Apply.Task: /certstap_bin: "created /usr/bin/certstrap"
 (8/21)  Apply.Task: /docker_image.hyperkube: "c19118ca682d: Download complete"
-(6/21)  Apply.Task: /certstap_bin: "changing /usr/bin/certstrap mode to 0755" 
+(6/21)  Apply.Task: /certstap_bin: "changing /usr/bin/certstrap mode to 0755"
 ```
 
 Fields:
@@ -37,6 +37,16 @@ Fields:
 3. resource name
 4. resource output
 
+Modules should have the capability to format their streaming update messages. For example,
+the docker pull progress rocket is noisy and not as useful when interleaved with the
+output of other tasks. The docker module could format the messages in a more
+readable format:
+
+```
+(8/21)  Apply.Task: /docker_image.hyperkube: "latest: Pulling from kubernetes/hyperkube:1.4.2"
+(8/21)  Apply.Task: /docker_image.hyperkube: "952132ac251a: Downloading 30% complete (121 MB remaining)
+(8/21)  Apply.Task: /docker_image.hyperkube: "952132ac251a: Downloading 40% complete (96 MB remaining)
+```
 
 #### Summary output, command line mode:
 At the end of a run summary output can be expressed in Yaml or other output formats. Yaml will be the default
@@ -48,31 +58,41 @@ for a cli run:
 
              Check: "/etc/converge/ssl" exists
                  Result:  "/etc/converge/ssl does not exist"
-                 Status: Should Change 
+                 Status: Should Change
 
-             Check: directory.mode 0700   
+             Check: directory.mode 0700
                        Result: "/etc/converge/ssl does not exist"
                        Status: Should Change
-             
-             
+
+
              Check:
-               Summary: Resource Requires Changes. 
+               Summary: Resource Requires Changes.
 
              Apply:
                Status: Apply Deltas
- 
+
              Apply: Success
                   Apply.Result:
                             directory.converge.ssl_destination: <no directory> -> "/etc/converge/ssl"
                             directory.converge_ssl.mode: undefined -> 0700
 
-              Summary: 
+              Summary:
                          2 successful changes
                          0 errors
 ```
 
+Some output (package installs, docker pulls, file content) can be very large and
+is currently displayed in the summary output. Each module could be responsible
+for defining a concise summary of what it did and that can be shown by default
+in the summary. Full output might be available behind a CLI flag.
 
+#### Advanced output
 
+If all of the output could be serialized to JSON, we could give users the
+ability to fully customize output for use in scripts and other automation tools.
+For example:
 
-
-```
+* the ability to serialize output to json, yaml, and other formats. This would
+let users use tools like `jq` and `jsonpath` to extract the data they need.
+* the ability to use templates to define the exact output desired. See `kubectl
+  --output`, `kubectl --template`, and `docker --format` for examples.
