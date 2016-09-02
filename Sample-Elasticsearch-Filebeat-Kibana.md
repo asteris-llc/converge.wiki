@@ -168,10 +168,10 @@ task "elasticsearch-data-directory" {
 }
 
 # without the changes in https://github.com/asteris-llc/converge/pull/216, the
-following tasks will always fail on the first run. Well, the image tasks fail
-silently and the container tasks return errors. we might need a generic way to
-handle a situation where we expect a Check to return an error but we still want
-the tasks to run during Apply.
+# following tasks will always fail on the first run. Well, the image tasks fail
+# silently and the container tasks return errors. we might need a generic way to
+# handle a situation where we expect a Check to return an error but we still want
+# the tasks to run during Apply.
 docker.image "elasticsearch-image" {
   name = "elasticsearch"
   tag = "2.4.0"
