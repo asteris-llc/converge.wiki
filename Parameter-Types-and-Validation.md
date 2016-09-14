@@ -2,7 +2,7 @@
 
 Owner: Sam Hatfield (@sehqlr)
 
-Date/Version: 2016-08-29
+Date/Version: 2016-09-13
 
 ## Demo & First Release
 
@@ -18,7 +18,9 @@ A parameter's type defines the basic kind or encoding of inputs. This matches up
 with type systems in programming languages in general.
 
 A parameter's rules are additional constraints that define good inputs. Each
-type has a set of rules associated with it, and are provided as template functions.
+type has a set of rules associated with it, and are provided as template
+functions. These functions include the param's value, so they take one less
+argument.
 
 ### Param types
 
@@ -32,12 +34,12 @@ This is the default type for parameters.
 
 Functions available in rules and predicates:
 
-| Name    | Description                                              | Rule Example                    |
-|---------|----------------------------------------------------------|---------------------------------|
-| `len`   | Counts number of chars in the string, returns an int     | `len |  ne 4`                   |
-| `empty` | this is a shorthand for `len |  eq 0`                    | `not empty`                     |
-| `oneOf` | checks for value's membership in a list of other strings | `oneOf apple blackberry cherry` |
-| `notIn` | this is a shorthand for `not oneOf`                      | `notIn lions tigers bears`      |
+| Name     | Description                                                                                     | Rule Example                        |
+|----------|-------------------------------------------------------------------------------------------------|-------------------------------------|
+| `length` | Counts number of chars in the string, returns an int                                            | `ne 4 length`                       |
+| `empty`  | this is a shorthand for `eq length 0`                                                           | `not empty`                         |
+| `oneOf`  | checks for value's membership in a list, which is given as a single string, separated by spaces | `oneOf \`apple blackberry cherry\`` |
+| `notIn`  | this is a shorthand for `not oneOf`                                                             | `notIn \`lions tigers bears\``      |
 
 #### int
 
@@ -46,154 +48,50 @@ inferred from the default value.
 
 Functions available in rules and predicates:
 
-| Name     | Description                                 | Rule Example   |
-|----------|---------------------------------------------|----------------|
-| `min`    | is the same as `param.Value >= arg`         | `min 45`       |
-| `max`    | is the same as `param.Value <= arg`         | `max 8`        |
-| `range`  | this is shorthand for `and (min x) (max y)` | `range 4 12`   |
-| `isEven` | is the same as `param.Value % 2 == 0`       | `len | isEven` |
-| `isOdd`  | this is shorthand for `not isEven`          | `len | isOdd`  |
+| Name     | Description                           | Rule Example |
+|----------|---------------------------------------|--------------|
+| `min`    | is the same as `param.Value >= arg`   | `min 45`     |
+| `max`    | is the same as `param.Value <= arg`   | `max 8`      |
+| `isEven` | is the same as `param.Value % 2 == 0` | `isEven`     |
+| `isOdd`  | this is shorthand for `not isEven`    | `isOdd`      |
 
-### param syntax
+### Param syntax
 
 A "rule" is a more specific constraint for a parameter. They are represented as
-a partial text/template expression, with the value of the parameter piped in.
+a partial text/template expression.
 
-Params are configured in an HCL block, like so:
+As of right now, all rules are defined with a `must` keyword, and all rules
+must evaluate to true for the parameter to validate.
 
 ```hcl
 param "<name>" {
     # all of these fields are optional
     default = <value>
-    description = <text>
     type = <string|int>
-    rule {
-       description = <description>
-       must = [
-
-       ]
-       should = [
-
-       ]
-    }
+   must = [
+    "rule",
+    "otherRule",
+   ]
 }
 
 # Example
 param "goldilock's password" {
     type = int
-    rule {
-        must = [
-            "len | range 8 12",
-            "ne password",
-        ]
-        description = "not too long, not too short, it's juuust right"
-    }
-
+    must = [
+        "gt length 8",
+        "lt length 12",
+        "notOneOf `password porridge justright`",
+    ]
 }
 
 ```
 
 The param block may have any or none of these fields:
 
-| Name          | Input                                    | Description                                                             | If this is omitted...                                   |
-|---------------|------------------------------------------|-------------------------------------------------------------------------|---------------------------------------------------------|
-| `description` | any plaintext                            | documentation for the param                                             | ???                                                     |
-| `default`     | a literal value or a template expression | the value of the param, if not overridden by other config               | the user must provide a value elsewhere                 |
-| `type`        | `string` or `int`                        | what kind of values can be assigned to this param                       | it's inferred from `default`, or falls back on `string` |
-| `must`        | any array of predicates                  | If any fail, exit with return code 2                                    | only the type validator is processed                    |
-| `should`      | any array of predicates                  | If any fail, exit with return code 1                                    | only the type validator is processed                    |
+| Name      | Input                                    | Description                                               | If this is omitted...                                   |
+|-----------|------------------------------------------|-----------------------------------------------------------|---------------------------------------------------------|
+| `default` | a literal value or a template expression | the value of the param, if not overridden by other config | the user must provide a value elsewhere                 |
+| `type`    | `string` or `int`                        | what kind of values can be assigned to this param         | it's inferred from `default`, or falls back on `string` |
+| `must`    | any array of predicates                  | If any fail, stop processing current command              | only the type validator is processed                    |
 
-### Good HCL Examples
-
-These snippets will validate:
-
-```hcl
-param "name" { }
-# type is string
-
-param "quorum" {
-    description = "this works best with odd numbered peers"
-    type = int
-
-    should = [
-        "isOdd"
-    ]
-
-    must = [
-        "min 1"
-    ]
-}
-
-param "blocksize" {
-    default = 128,
-    # type is inferred from default
-    must = [
-        "range 50 512",
-    ]
-}
-
-param "password" {
-    # type defaults to string
-    should = [
-        "len | range 5 25",
-    ]
-}
-
-param "cipher" {
-    must = [
-        "oneOf Rijndael Serpent Twofish",
-        "notIn DES Blowfish",
-    ]
-}
-
-```
-
-
-### Bad HCL Examples
-
-Along with params that don't pass validation, these snippets will fail with
-additional errors:
-
-```hcl
-# this throws an error:
-# "float32 is an unsupported type.
-# Use one of these instead:
-# {{list of supported types}}"
-param "unsupported_type" {
-    type = float32,
-    must = [
-        "isEven",
-        "range 1 34",
-    ]
-}
-
-# this throws an error:
-# "isPrime is an unsupported extension for type int.
-# Use one of these instead:
-# {{list of supported extensions}}"
-param "unsupported_extension" {
-    description = "primes are magical"
-    default = 7
-    type = int
-    must = [
-        "isPrime",
-    ]
-}
-```
-
-#### Implementation Notes for later
-
-The expression is injected into a validation template, which is then rendered
-with the value of the param. If the template renders a truthy string and no
-errors, then the param is valid.  Otherwise, it is invalid, and an error is
-returned with the text from err.  The validation template checks the type of
-the value first automatically.  Validate takes a list of strings and injects
-them into this template:
-
-    {{ . | $expression }}
-
-Because of how values are piped between expressions in go templates, function
-calls in expressions take the provided value as their last argument. (aside: we
-should have an internal function for rearranging these for other funcs.) Each
-validation returns an error value. If a validation returns nil, then it is
-valid.
+For HCL examples, check out `samples/paramValidation.hcl` in the main repo.
