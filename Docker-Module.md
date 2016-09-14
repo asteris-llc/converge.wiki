@@ -82,15 +82,17 @@ docker.container "nginx" {
 - [x] `expose`: Additional ports to expose.
 - [x] `publish_all_ports`: Allocates a random host port for all of a container’s
   exposed ports.
-- [ ] `ports`: Map of exposed container ports and the host ports that they
+- [x] `ports`: Map of exposed container ports and the host ports that they
   should map to. *(in progress)*
-- [ ] `link`: Add link to another container.
-- [ ] `volumes`: List of volumes to mount within the container. *(in progress)*
+- [x] `link`: Add link to another container.
+- [x] `volumes`: List of volumes to mount within the container.
+- [x] `volumes-from`: List of volumes to mount within the container.
+- [ ] `labels`
 - [ ] `cidfile`
 - [ ] `pid`
 - [ ] `uts`
 - [ ] `ipc`
-- [ ] `dns`
+- [x] `dns`
 - [ ] `network`
 - [ ] `network_alias`
 - [ ] `add_host`
@@ -138,5 +140,9 @@ docker.container "nginx" {
 TBD
 
 ## docker.service
+
+TBD
+
+## docker.compose
 
 TBD
