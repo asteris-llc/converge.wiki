@@ -1,4 +1,4 @@
-The following `Vagrantfile` will set up a simple testing environment with Go 1.7 installed and Converge checked out at `/home/vagrant/go/github.com/asteris-llc/converge`.
+The following `Vagrantfile` will set up a simple testing environment with Go 1.7 installed and Converge checked out at `/home/vagrant/go/github.com/asteris-llc/converge`. Substitute in whichever ubuntu image you want to use.
 
 ```ruby
 # -*- mode: ruby -*-
