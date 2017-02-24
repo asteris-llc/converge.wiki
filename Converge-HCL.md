@@ -1,5 +1,5 @@
 # Proposed Changes
 
-| Status | Summary | Link |
+| Issue | Summary | Link |
 | ------ | ------- | ---- |
-| TODO | Make HCL modules more like native resources | [[ConvergeHCL/ProposedChanges]] |
+| [#605](https://github.com/asteris-llc/converge/issues/605) | Make HCL modules more like native resources | [[ConvergeHCL/ProposedChanges]] |
