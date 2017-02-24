@@ -32,6 +32,8 @@
 
 <a id="org0ff389f"></a>
 
+This proposal is open for community discussion in [Issue #605](https://github.com/asteris-llc/converge/issues/605).  Please comment there.  This wiki page will be updated to reflect any changes that have been made based on the discussion. 
+
 # New Module Syntax
 
 We propose to add a new method of including modules using the full,
